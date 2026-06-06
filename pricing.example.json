@@ -1,0 +1,16 @@
+{
+  "currency": "USD",
+  "note": "Edit these prices to match your provider/account. Rates are per 1,000,000 tokens.",
+  "models": {
+    "default": {
+      "input_per_1m": 0,
+      "cached_input_per_1m": 0,
+      "output_per_1m": 0
+    },
+    "example": {
+      "input_per_1m": 1,
+      "cached_input_per_1m": 0.1,
+      "output_per_1m": 5
+    }
+  }
+}

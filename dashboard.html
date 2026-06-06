@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Token Monitor</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --panel: #ffffff;
+      --panel-soft: #f8faf7;
+      --panel-strong: #eef3ef;
+      --text: #172126;
+      --muted: #66737a;
+      --quiet: #909ba1;
+      --border: #dfe6e1;
+      --border-strong: #c5d2ca;
+      --teal: #0c8b82;
+      --teal-soft: #d8efec;
+      --blue: #2d67a4;
+      --blue-soft: #dce8f4;
+      --amber: #bd7414;
+      --amber-soft: #f4e5cc;
+      --rose: #bf3f62;
+      --rose-soft: #f3d9e0;
+      --violet: #6957a6;
+      --violet-soft: #e5e0f4;
+      --shadow: 0 1px 2px rgba(23, 33, 38, 0.04), 0 12px 28px rgba(23, 33, 38, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 36px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 760;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 5px 0 0;
+      font-size: 27px;
+      line-height: 1.12;
+      font-weight: 820;
+    }
+
+    .sub {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      white-space: nowrap;
+      box-shadow: 0 1px 1px rgba(23, 33, 38, 0.03);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--teal);
+      box-shadow: 0 0 0 4px var(--teal-soft);
+    }
+
+    .control {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      gap: 7px;
+      padding: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 1px 1px rgba(23, 33, 38, 0.03);
+    }
+
+    .control span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    select,
+    input {
+      height: 30px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+
+    select {
+      min-width: 78px;
+      cursor: pointer;
+    }
+
+    input {
+      width: 230px;
+    }
+
+    button {
+      height: 36px;
+      min-width: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 1px 1px rgba(23, 33, 38, 0.03);
+    }
+
+    button:hover,
+    select:hover,
+    .control:hover {
+      border-color: var(--border-strong);
+    }
+
+    button:disabled {
+      cursor: default;
+      color: var(--quiet);
+      background: var(--panel-soft);
+    }
+
+    .text-button {
+      width: auto;
+      padding: 0 12px;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .banner {
+      display: none;
+      margin: 0 0 14px;
+      padding: 11px 13px;
+      border: 1px solid #e3bdc8;
+      border-radius: 8px;
+      background: #fff5f7;
+      color: #8f2444;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      grid-column: span 5;
+      min-height: 236px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-top: 4px solid var(--teal);
+    }
+
+    .breakdown {
+      grid-column: span 4;
+      min-height: 236px;
+      padding: 18px;
+    }
+
+    .live {
+      grid-column: span 3;
+      min-height: 236px;
+      padding: 18px;
+      border-top: 4px solid var(--rose);
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .wide { grid-column: span 8; }
+    .side { grid-column: span 4; }
+    .full { grid-column: span 12; }
+
+    .feature-row {
+      grid-column: span 12;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini {
+      min-height: 98px;
+      padding: 14px;
+    }
+
+    .card-title,
+    .panel-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title h2,
+    .panel-title h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 780;
+    }
+
+    .card-title span,
+    .panel-title span {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .hero-number {
+      margin-top: 8px;
+      font-size: 45px;
+      line-height: 1.02;
+      font-weight: 840;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-pill {
+      width: fit-content;
+      margin-top: 12px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .delta-pill.positive {
+      border-color: #b8ddd8;
+      background: var(--teal-soft);
+      color: #08766e;
+    }
+
+    .hero-foot {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .k {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .v {
+      margin-top: 6px;
+      font-weight: 760;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .usage-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .usage-row:last-child {
+      border-bottom: 0;
+    }
+
+    .usage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .usage-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 730;
+    }
+
+    .usage-value {
+      color: var(--muted);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex: none;
+    }
+
+    .swatch.blue { background: var(--blue); }
+    .swatch.teal { background: var(--teal); }
+    .swatch.amber { background: var(--amber); }
+    .swatch.rose { background: var(--rose); }
+    .swatch.violet { background: var(--violet); }
+
+    .bar-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--panel-strong);
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 220ms ease;
+    }
+
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.teal { background: var(--teal); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.rose { background: var(--rose); }
+    .bar-fill.violet { background: var(--violet); }
+
+    .live-stack {
+      display: grid;
+      gap: 13px;
+    }
+
+    .live-row {
+      display: grid;
+      grid-template-columns: minmax(96px, 1fr) minmax(0, 1.4fr);
+      gap: 12px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .live-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .badge.hot {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .badge.good {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .mini .v {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .mini .s {
+      margin-top: 6px;
+      color: var(--quiet);
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .chart-wrap {
+      position: relative;
+    }
+
+    .chart {
+      width: 100%;
+      height: 300px;
+      display: block;
+    }
+
+    .tooltip {
+      position: absolute;
+      z-index: 5;
+      display: none;
+      min-width: 168px;
+      padding: 9px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .tooltip strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: minmax(78px, 0.75fr) minmax(0, 1.3fr) minmax(92px, 0.85fr);
+      gap: 10px;
+      align-items: center;
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      font-size: 13px;
+    }
+
+    .list-row .time {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .list-row .amount {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .segmented button {
+      height: 30px;
+      min-width: 58px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .segmented button.active {
+      background: var(--panel);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(23, 33, 38, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 740;
+    }
+
+    td {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    tbody tr:hover {
+      background: var(--panel-soft);
+    }
+
+    .num {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .quiet {
+      color: var(--quiet);
+    }
+
+    .prompt {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .session-name {
+      color: #34434a;
+      font-size: 12px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .diag {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .diag-row {
+      min-height: 68px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1180px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .hero,
+      .breakdown,
+      .live,
+      .wide,
+      .side {
+        grid-column: span 12;
+      }
+
+      .feature-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .diag {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 20px, 1440px);
+        padding-top: 14px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      input {
+        width: 100%;
+      }
+
+      .toolbar,
+      .table-tools {
+        align-items: stretch;
+      }
+
+      .control {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .hero-number {
+        font-size: 32px;
+      }
+
+      .hero-foot,
+      .feature-row,
+      .split,
+      .diag {
+        grid-template-columns: 1fr;
+      }
+
+      .live-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      th:nth-child(2),
+      td:nth-child(2),
+      th:nth-child(4),
+      td:nth-child(4),
+      th:nth-child(6),
+      td:nth-child(6) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <div class="eyebrow">Local Codex Usage</div>
+        <h1>Codex Token Monitor</h1>
+        <div class="sub" id="windowText">读取中</div>
+      </div>
+      <div class="toolbar">
+        <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">连接中</span></div>
+        <label class="control"><span>刷新</span><select id="intervalSelect" title="刷新间隔">
+          <option value="5000">5s</option>
+          <option value="10000">10s</option>
+          <option value="30000">30s</option>
+          <option value="60000" selected>60s</option>
+        </select></label>
+        <label class="control"><span>粒度</span><select id="bucketSelect" title="时间线粒度">
+          <option value="1">1m</option>
+          <option value="5" selected>5m</option>
+          <option value="10">10m</option>
+          <option value="15">15m</option>
+          <option value="30">30m</option>
+          <option value="60">60m</option>
+        </select></label>
+        <label class="control"><span>窗口</span><select id="daysSelect" title="统计天数">
+          <option value="1">1d</option>
+          <option value="3" selected>3d</option>
+          <option value="7">7d</option>
+          <option value="14">14d</option>
+          <option value="30">30d</option>
+        </select></label>
+        <label class="control"><span>导出</span><select id="exportSelect" title="导出内容">
+          <option value="json">JSON</option>
+          <option value="timeline">时间线 CSV</option>
+          <option value="days">日汇总 CSV</option>
+          <option value="sessions">会话 CSV</option>
+        </select></label>
+        <button id="pauseBtn" type="button" title="暂停/继续">⏸</button>
+        <button id="refreshBtn" type="button" title="立即刷新">↻</button>
+        <button class="text-button" id="exportBtn" type="button" title="导出当前数据">下载</button>
+      </div>
+    </header>
+
+    <div class="banner" id="errorBanner"></div>
+
+    <section class="layout">
+      <article class="card hero">
+        <div>
+          <div class="card-title">
+            <h2>今日总 token</h2>
+            <span id="generatedAt">-</span>
+          </div>
+          <div class="hero-number" id="todayTotal">-</div>
+          <div class="delta-pill" id="deltaTotal">等待刷新</div>
+        </div>
+        <div class="hero-foot">
+          <div>
+            <div class="k">今日窗口</div>
+            <div class="v" id="todayWindow">-</div>
+          </div>
+          <div>
+            <div class="k">最近事件</div>
+            <div class="v" id="latestEvent">-</div>
+          </div>
+          <div>
+            <div class="k">下次刷新</div>
+            <div class="v" id="nextRefresh">60s</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card breakdown">
+        <div class="card-title">
+          <h2>今日分项</h2>
+          <span>cached 已包含在 input</span>
+        </div>
+        <div class="usage-row">
+          <div class="usage-head">
+            <div class="usage-name"><span class="swatch blue"></span>input</div>
+            <div class="usage-value" id="inputTotal">-</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill blue" id="inputBar"></div></div>
+        </div>
+        <div class="usage-row">
+          <div class="usage-head">
+            <div class="usage-name"><span class="swatch teal"></span>cached input</div>
+            <div class="usage-value" id="cachedTotal">-</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill teal" id="cachedBar"></div></div>
+        </div>
+        <div class="usage-row">
+          <div class="usage-head">
+            <div class="usage-name"><span class="swatch amber"></span>output</div>
+            <div class="usage-value" id="outputTotal">-</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill amber" id="outputBar"></div></div>
+        </div>
+        <div class="usage-row">
+          <div class="usage-head">
+            <div class="usage-name"><span class="swatch rose"></span>reasoning output</div>
+            <div class="usage-value" id="reasoningTotal">-</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill rose" id="reasoningBar"></div></div>
+        </div>
+      </article>
+
+      <article class="card live">
+        <div class="card-title">
+          <h2>运行状态</h2>
+          <span class="badge" id="activeBadge">-</span>
+        </div>
+        <div class="live-stack">
+          <div class="live-row">
+            <div class="k">未完成 session</div>
+            <div class="v" id="activeCount">-</div>
+          </div>
+          <div class="live-row">
+            <div class="k">响应/扫描</div>
+            <div class="v" id="scanMs">-</div>
+          </div>
+          <div class="live-row">
+            <div class="k">缓存状态</div>
+            <div class="v" id="cacheState">-</div>
+          </div>
+          <div class="live-row">
+            <div class="k">刷新状态</div>
+            <div class="v" id="lastRefresh">-</div>
+          </div>
+        </div>
+      </article>
+
+      <section class="feature-row">
+        <div class="card mini">
+          <div class="k">选中窗口总量</div>
+          <div class="v" id="windowTotal">-</div>
+          <div class="s" id="windowTotalLabel">最近 3 天</div>
+        </div>
+        <div class="card mini">
+          <div class="k">计费估算</div>
+          <div class="v" id="todayCost">-</div>
+          <div class="s" id="costHint">按价格文件估算</div>
+        </div>
+        <div class="card mini">
+          <div class="k">当前时间桶</div>
+          <div class="v" id="currentBucketTotal">-</div>
+          <div class="s" id="currentBucketLabel">-</div>
+        </div>
+        <div class="card mini">
+          <div class="k">峰值时间桶</div>
+          <div class="v" id="peakBucketTotal">-</div>
+          <div class="s" id="peakBucketLabel">-</div>
+        </div>
+        <div class="card mini">
+          <div class="k">活跃会话今日</div>
+          <div class="v" id="activeTodayTokens">-</div>
+          <div class="s" id="activeTodayLabel">未完成 session</div>
+        </div>
+        <div class="card mini">
+          <div class="k">平均每小时</div>
+          <div class="v" id="hourlyAverage">-</div>
+          <div class="s">按今日窗口估算</div>
+        </div>
+      </section>
+
+      <section class="card panel wide">
+        <div class="panel-title">
+          <h2>今天时间线</h2>
+          <span id="timelineHint">5 分钟桶</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas class="chart" id="timelineChart" width="900" height="300"></canvas>
+          <div class="tooltip" id="timelineTooltip"></div>
+        </div>
+      </section>
+
+      <section class="card panel side">
+        <div class="panel-title">
+          <h2>日趋势</h2>
+          <span id="dayChartHint">最近 3 天</span>
+        </div>
+        <canvas class="chart" id="dayChart" width="420" height="300"></canvas>
+      </section>
+
+      <section class="card panel wide">
+        <div class="panel-title">
+          <h2>时间段明细</h2>
+          <span id="bucketDetailHint">按当前粒度</span>
+        </div>
+        <div class="split">
+          <div>
+            <div class="card-title">
+              <h2>峰值时间段</h2>
+              <span>Top 8</span>
+            </div>
+            <div class="list" id="topBuckets">读取中</div>
+          </div>
+          <div>
+            <div class="card-title">
+              <h2>最近时间段</h2>
+              <span>Latest 8</span>
+            </div>
+            <div class="list" id="recentBuckets">读取中</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card panel side">
+        <div class="panel-title">
+          <h2>日分项</h2>
+          <span id="dayDetailHint">最近 3 天</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th class="num">总量</th>
+              <th class="num">output</th>
+            </tr>
+          </thead>
+          <tbody id="dayBody">
+            <tr><td colspan="3">读取中</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card panel full">
+        <div class="panel-title">
+          <h2>会话明细</h2>
+          <span id="sessionHint">-</span>
+        </div>
+        <div class="table-tools">
+          <div class="segmented" id="sessionFilter">
+            <button type="button" class="active" data-filter="all">全部</button>
+            <button type="button" data-filter="active">活跃</button>
+            <button type="button" data-filter="heavy">高耗</button>
+          </div>
+          <label class="control"><span>筛选</span><input id="sessionSearch" type="search" placeholder="session / prompt / model"></label>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 16%">最后更新</th>
+              <th style="width: 13%">状态</th>
+              <th style="width: 14%" class="num">今日 token</th>
+              <th style="width: 14%" class="num">窗口 token</th>
+              <th style="width: 15%" class="num">最近增量</th>
+              <th>会话</th>
+            </tr>
+          </thead>
+          <tbody id="sessionBody">
+            <tr><td colspan="6">读取中</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card panel full">
+        <div class="panel-title">
+          <h2>扫描状态</h2>
+          <span id="scanPath">-</span>
+        </div>
+        <div class="diag">
+          <div class="diag-row">
+            <div class="k">扫描文件</div>
+            <div class="v" id="filesScanned">-</div>
+          </div>
+          <div class="diag-row">
+            <div class="k">原始 token_count</div>
+            <div class="v" id="rawEvents">-</div>
+          </div>
+          <div class="diag-row">
+            <div class="k">唯一状态</div>
+            <div class="v" id="uniqueStates">-</div>
+          </div>
+          <div class="diag-row">
+            <div class="k">今日唯一计数</div>
+            <div class="v" id="uniqueToday">-</div>
+          </div>
+          <div class="diag-row">
+            <div class="k">窗口唯一计数</div>
+            <div class="v" id="uniqueDays">-</div>
+          </div>
+          <div class="diag-row">
+            <div class="k">重复状态</div>
+            <div class="v" id="duplicateToday">-</div>
+          </div>
+        </div>
+        <div class="note">计数口径：跨 rollout 对相同 token_count 状态去重，只累计每次模型调用的 last_token_usage。cached input 包含在 input 中，不重复相加。</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const nf = new Intl.NumberFormat("en-US");
+    const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+    const pageParams = new URLSearchParams(window.location.search);
+    const sourceParams = new URLSearchParams();
+    ["path", "timezone", "pricing"].forEach(key => {
+      const value = pageParams.get(key);
+      if (value) sourceParams.set(key, value);
+    });
+
+    const state = {
+      timer: null,
+      countdownTimer: null,
+      loading: false,
+      paused: false,
+      previousTotal: null,
+      previousParams: "",
+      nextRefreshAt: null,
+      lastData: null,
+      sessionFilter: "all",
+      timelinePoints: []
+    };
+
+    const el = id => document.getElementById(id);
+
+    function fmt(value) {
+      return nf.format(Number(value || 0));
+    }
+
+    function fmtCompact(value) {
+      return compact.format(Number(value || 0));
+    }
+
+    function money(value, currency = "USD") {
+      const number = Number(value || 0);
+      const digits = Math.abs(number) >= 100 ? 2 : 4;
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: digits
+        }).format(number);
+      } catch {
+        return `${number.toFixed(digits)} ${currency}`;
+      }
+    }
+
+    function apiQuery(params = {}) {
+      const query = new URLSearchParams(sourceParams);
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+      });
+      return query.toString();
+    }
+
+    function shortClock(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    }
+
+    function shortTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleString("zh-CN", { hour12: false });
+    }
+
+    function dateOnly(iso) {
+      if (!iso) return "-";
+      return new Date(iso).toLocaleDateString("zh-CN");
+    }
+
+    function bucketLabel(iso) {
+      if (!iso) return "-";
+      return new Date(iso).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
+    function bucketRangeLabel(iso, minutes) {
+      if (!iso) return "-";
+      const start = new Date(iso);
+      const end = new Date(start.getTime() + minutes * 60000);
+      const a = start.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      const b = end.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      return `${a}-${b}`;
+    }
+
+    function escapeHTML(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function usageTotal(item, key = "usage") {
+      return Number(item?.[key]?.total_tokens || 0);
+    }
+
+    function setStatus(text, ok = true) {
+      el("statusText").textContent = text;
+      el("statusDot").style.background = ok ? "var(--teal)" : "var(--rose)";
+      el("statusDot").style.boxShadow = ok ? "0 0 0 4px var(--teal-soft)" : "0 0 0 4px var(--rose-soft)";
+    }
+
+    function showError(message) {
+      const banner = el("errorBanner");
+      banner.textContent = message || "";
+      banner.classList.toggle("show", Boolean(message));
+    }
+
+    function saveSettings() {
+      const settings = {
+        interval: el("intervalSelect").value,
+        bucket: el("bucketSelect").value,
+        days: el("daysSelect").value,
+        exportType: el("exportSelect").value
+      };
+      localStorage.setItem("codex-token-dashboard-settings", JSON.stringify(settings));
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem("codex-token-dashboard-settings");
+        if (!raw) return;
+        const settings = JSON.parse(raw);
+        if (settings.interval) el("intervalSelect").value = settings.interval;
+        if (settings.bucket) el("bucketSelect").value = settings.bucket;
+        if (settings.days) el("daysSelect").value = settings.days;
+        if (settings.exportType) el("exportSelect").value = settings.exportType;
+      } catch {
+        return;
+      }
+    }
+
+    function applyUrlSettings() {
+      [
+        ["interval", "intervalSelect"],
+        ["bucket", "bucketSelect"],
+        ["days", "daysSelect"],
+        ["export", "exportSelect"]
+      ].forEach(([key, id]) => {
+        const value = pageParams.get(key);
+        if (!value) return;
+        const select = el(id);
+        if ([...select.options].some(option => option.value === value)) select.value = value;
+      });
+    }
+
+    function updateBar(id, value, max) {
+      const pct = max > 0 ? Math.max(2, Math.min(100, (value / max) * 100)) : 0;
+      el(id).style.width = `${pct}%`;
+    }
+
+    function updateCountdown() {
+      if (state.paused) {
+        el("nextRefresh").textContent = "已暂停";
+        return;
+      }
+      if (!state.nextRefreshAt) {
+        el("nextRefresh").textContent = "-";
+        return;
+      }
+      const remaining = Math.max(0, Math.ceil((state.nextRefreshAt - Date.now()) / 1000));
+      el("nextRefresh").textContent = `${remaining}s`;
+    }
+
+    function updateMetrics(data) {
+      const today = data.today || {};
+      const windowTotal = data.window_total || {};
+      const maxPart = Math.max(today.input_tokens || 0, today.cached_input_tokens || 0, today.output_tokens || 0, today.reasoning_output_tokens || 0, 1);
+
+      el("todayTotal").textContent = fmt(today.total_tokens);
+      el("inputTotal").textContent = fmt(today.input_tokens);
+      el("cachedTotal").textContent = fmt(today.cached_input_tokens);
+      el("outputTotal").textContent = fmt(today.output_tokens);
+      el("reasoningTotal").textContent = fmt(today.reasoning_output_tokens);
+      updateBar("inputBar", today.input_tokens || 0, maxPart);
+      updateBar("cachedBar", today.cached_input_tokens || 0, maxPart);
+      updateBar("outputBar", today.output_tokens || 0, maxPart);
+      updateBar("reasoningBar", today.reasoning_output_tokens || 0, maxPart);
+
+      const paramsKey = `${data.window?.days}:${data.window?.bucket_minutes}`;
+      const resetDelta = state.previousParams && state.previousParams !== paramsKey;
+      const delta = state.previousTotal === null || resetDelta ? 0 : Number(today.total_tokens || 0) - state.previousTotal;
+      el("deltaTotal").textContent = state.previousTotal === null || resetDelta ? "首次读取" : `较上次 +${fmt(Math.max(delta, 0))}`;
+      el("deltaTotal").className = delta > 0 ? "delta-pill positive" : "delta-pill";
+      state.previousTotal = Number(today.total_tokens || 0);
+      state.previousParams = paramsKey;
+
+      const activeCount = data.active_sessions?.length || 0;
+      el("activeCount").textContent = `${fmt(activeCount)} 个`;
+      el("activeBadge").textContent = activeCount ? "Active" : "Idle";
+      el("activeBadge").className = activeCount ? "badge hot" : "badge good";
+      el("lastRefresh").textContent = shortClock(data.generated_at);
+      el("generatedAt").textContent = `已更新 ${shortClock(data.generated_at)}`;
+      el("windowText").textContent = `${dateOnly(data.window.today_start)}，${shortClock(data.window.today_start)} 至 ${shortClock(data.window.end)}`;
+      el("todayWindow").textContent = `${shortClock(data.window.today_start)} - ${shortClock(data.window.end)}`;
+      el("latestEvent").textContent = shortClock(data.insights?.latest_event_at);
+      el("timelineHint").textContent = `${data.window.bucket_minutes} 分钟桶，按新增 token`;
+      el("bucketDetailHint").textContent = `${data.window.bucket_minutes} 分钟粒度`;
+      el("dayDetailHint").textContent = `最近 ${data.window.days} 天`;
+      el("dayChartHint").textContent = `最近 ${data.window.days} 天`;
+      el("windowTotal").textContent = fmt(windowTotal.total_tokens);
+      el("windowTotalLabel").textContent = `最近 ${data.window.days} 天`;
+
+      const pricing = data.pricing || {};
+      const cost = data.cost || {};
+      const currency = pricing.currency || "USD";
+      if (pricing.configured) {
+        el("todayCost").textContent = money(cost.today, currency);
+        el("costHint").textContent = `窗口 ${money(cost.window, currency)} · 活跃 ${money(cost.active_today, currency)}`;
+      } else {
+        el("todayCost").textContent = "未配置";
+        el("costHint").textContent = "编辑 pricing.local.json";
+      }
+
+      const cache = data.cache || {};
+      if (cache.hit) {
+        el("cacheState").textContent = "整份命中";
+      } else if (cache.file_hits || cache.file_misses) {
+        el("cacheState").textContent = `复用 ${fmt(cache.file_hits)} / 读取 ${fmt(cache.file_misses)}`;
+      } else {
+        el("cacheState").textContent = "重新解析";
+      }
+      const served = cache.served_ms == null ? "-" : `${fmt(cache.served_ms)} ms`;
+      el("scanMs").textContent = `${served} / ${fmt(data.scan_ms)} ms`;
+
+      el("filesScanned").textContent = fmt(data.files_scanned);
+      el("rawEvents").textContent = fmt(data.raw_token_count_events);
+      el("uniqueStates").textContent = fmt(data.unique_token_states);
+      el("uniqueToday").textContent = fmt(data.unique_counted_today);
+      el("uniqueDays").textContent = fmt(data.unique_counted_days);
+      el("duplicateToday").textContent = fmt(data.duplicate_states_today);
+      el("scanPath").textContent = data.source;
+
+      const currentBucket = data.insights?.current_bucket || data.timeline?.[data.timeline.length - 1];
+      const peakBucket = data.insights?.peak_bucket || (data.timeline || []).reduce((best, item) => usageTotal(item) > usageTotal(best) ? item : best, null);
+      el("currentBucketTotal").textContent = currentBucket ? fmt(currentBucket.usage.total_tokens) : "-";
+      el("currentBucketLabel").textContent = currentBucket ? bucketRangeLabel(currentBucket.time, data.window.bucket_minutes) : "-";
+      el("peakBucketTotal").textContent = peakBucket ? fmt(peakBucket.usage.total_tokens) : "-";
+      el("peakBucketLabel").textContent = peakBucket ? bucketRangeLabel(peakBucket.time, data.window.bucket_minutes) : "-";
+      el("activeTodayTokens").textContent = fmt(data.insights?.active_today_tokens || 0);
+      el("activeTodayLabel").textContent = `${fmt(activeCount)} 个未完成`;
+
+      const start = new Date(data.window.today_start);
+      const end = new Date(data.window.end);
+      const hours = Math.max(1 / 60, (end - start) / 3600000);
+      el("hourlyAverage").textContent = fmt(Math.round(Number(today.total_tokens || 0) / hours));
+    }
+
+    function bucketRows(items, max, minutes) {
+      if (!items.length) return "<div class=\"quiet\">暂无数据</div>";
+      return items.map(item => {
+        const value = usageTotal(item);
+        const pct = max > 0 ? Math.max(2, Math.min(100, (value / max) * 100)) : 0;
+        return `
+          <div class="list-row">
+            <div class="time">${bucketRangeLabel(item.time, minutes)}</div>
+            <div class="bar-track"><div class="bar-fill teal" style="width: ${pct}%"></div></div>
+            <div class="amount">${fmt(value)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBucketDetails(data) {
+      const minutes = data.window.bucket_minutes;
+      const rows = [...(data.timeline || [])];
+      const max = Math.max(...rows.map(item => usageTotal(item)), 1);
+      const top = [...rows].sort((a, b) => usageTotal(b) - usageTotal(a)).slice(0, 8);
+      const recent = rows.slice(-8).reverse();
+      el("topBuckets").innerHTML = bucketRows(top, max, minutes);
+      el("recentBuckets").innerHTML = bucketRows(recent, max, minutes);
+    }
+
+    function updateDayTable(data) {
+      const rows = data.by_day || [];
+      if (!rows.length) {
+        el("dayBody").innerHTML = "<tr><td colspan=\"3\">暂无数据</td></tr>";
+        return;
+      }
+      el("dayBody").innerHTML = rows.map(item => `
+        <tr>
+          <td>${escapeHTML(item.date)}</td>
+          <td class="num">${fmt(item.usage.total_tokens)}</td>
+          <td class="num">${fmt(item.usage.output_tokens)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateSessionFilterButtons() {
+      document.querySelectorAll("#sessionFilter button").forEach(button => {
+        button.classList.toggle("active", button.dataset.filter === state.sessionFilter);
+      });
+    }
+
+    function sessionStatus(row) {
+      if (row.active) return "<span class=\"badge hot\">Active</span>";
+      if (row.complete) return "<span class=\"badge good\">Done</span>";
+      return "<span class=\"badge\">Open</span>";
+    }
+
+    function updateSessionTable(data) {
+      const allRows = data.sessions || [];
+      const pricing = data.pricing || {};
+      const currency = pricing.currency || "USD";
+      const search = el("sessionSearch").value.trim().toLowerCase();
+      let rows = [...allRows];
+      if (state.sessionFilter === "active") rows = rows.filter(row => row.active);
+      if (state.sessionFilter === "heavy") rows = rows.sort((a, b) => usageTotal(b, "usage") - usageTotal(a, "usage")).slice(0, 12);
+      if (search) {
+        rows = rows.filter(row => {
+          const haystack = `${row.name || ""} ${row.model || ""} ${row.first_user || ""}`.toLowerCase();
+          return haystack.includes(search);
+        });
+      }
+      el("sessionHint").textContent = `${fmt(rows.length)} / ${fmt(allRows.length)} 个`;
+      if (!rows.length) {
+        el("sessionBody").innerHTML = "<tr><td colspan=\"6\">暂无匹配 session</td></tr>";
+        return;
+      }
+      el("sessionBody").innerHTML = rows.slice(0, 24).map(row => {
+        const sessionName = escapeHTML(row.name);
+        const firstUser = row.first_user ? `<div class="prompt">${escapeHTML(row.first_user)}</div>` : "";
+        const model = row.model ? `<div class="prompt">${escapeHTML(row.model)}</div>` : "";
+        const sessionCost = pricing.configured
+          ? `<div class="prompt">今日 ${escapeHTML(money(row.today_estimated_cost, currency))}</div>`
+          : "";
+        return `
+          <tr>
+            <td>${shortTime(row.last_seen_at || row.started_at)}</td>
+            <td>${sessionStatus(row)}</td>
+            <td class="num">${fmt(row.today_usage?.total_tokens)}</td>
+            <td class="num">${fmt(row.usage?.total_tokens)}</td>
+            <td class="num">${fmt(row.latest_delta?.total_tokens)}</td>
+            <td><div class="mono session-name" title="${sessionName}">${sessionName}</div>${model}${sessionCost}${firstUser}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function setupCanvas(canvas) {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * ratio));
+      canvas.height = Math.floor(rect.height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawGrid(ctx, plot, max, ticks = 4) {
+      ctx.strokeStyle = "#e7ece8";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#748087";
+      ctx.font = "12px system-ui";
+      for (let i = 0; i <= ticks; i++) {
+        const ratio = i / ticks;
+        const y = plot.bottom - ratio * (plot.bottom - plot.top);
+        ctx.beginPath();
+        ctx.moveTo(plot.left, y);
+        ctx.lineTo(plot.right, y);
+        ctx.stroke();
+        ctx.fillText(i === 0 ? "0" : fmtCompact(max * ratio), 6, y + 4);
+      }
+    }
+
+    function drawEmptyChart(ctx, width, height, text) {
+      ctx.fillStyle = "#909ba1";
+      ctx.font = "13px system-ui";
+      ctx.fillText(text, 18, Math.round(height / 2));
+    }
+
+    function drawTimeline(data) {
+      const canvas = el("timelineChart");
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+      state.timelinePoints = [];
+
+      const points = (data.timeline || []).map(item => ({
+        time: item.time,
+        label: new Date(item.time),
+        value: usageTotal(item),
+        usage: item.usage
+      }));
+      const plot = { left: 56, top: 18, right: width - 18, bottom: height - 44 };
+      const max = Math.max(...points.map(p => p.value), 1);
+      drawGrid(ctx, plot, max);
+
+      ctx.strokeStyle = "#cfd9d3";
+      ctx.beginPath();
+      ctx.moveTo(plot.left, plot.top);
+      ctx.lineTo(plot.left, plot.bottom);
+      ctx.lineTo(plot.right, plot.bottom);
+      ctx.stroke();
+
+      if (!points.length) {
+        drawEmptyChart(ctx, width, height, "暂无时间线数据");
+        return;
+      }
+
+      const step = points.length > 1 ? (plot.right - plot.left) / (points.length - 1) : 0;
+      const coords = points.map((point, index) => ({
+        ...point,
+        x: plot.left + step * index,
+        y: plot.bottom - (point.value / max) * (plot.bottom - plot.top)
+      }));
+      state.timelinePoints = coords;
+
+      if (points.length <= 180) {
+        const barWidth = Math.max(1, Math.min(9, step * 0.62 || 9));
+        ctx.fillStyle = "rgba(45, 103, 164, 0.2)";
+        coords.forEach(point => {
+          ctx.fillRect(point.x - barWidth / 2, point.y, barWidth, plot.bottom - point.y);
+        });
+      }
+
+      ctx.fillStyle = "rgba(12, 139, 130, 0.11)";
+      ctx.beginPath();
+      coords.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, plot.bottom);
+        ctx.lineTo(point.x, point.y);
+      });
+      ctx.lineTo(coords[coords.length - 1].x, plot.bottom);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#0c8b82";
+      ctx.lineWidth = points.length > 180 ? 1.4 : 2.2;
+      ctx.beginPath();
+      coords.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.stroke();
+
+      const peak = coords.reduce((best, item) => item.value > best.value ? item : best, coords[0]);
+      ctx.fillStyle = "#0c8b82";
+      ctx.beginPath();
+      ctx.arc(peak.x, peak.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#172126";
+      ctx.font = "12px system-ui";
+      ctx.fillText(`peak ${fmtCompact(peak.value)}`, Math.min(peak.x + 8, plot.right - 92), Math.max(peak.y - 8, plot.top + 12));
+
+      ctx.fillStyle = "#748087";
+      ctx.font = "12px system-ui";
+      const first = points[0].label.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      const last = points[points.length - 1].label.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      ctx.fillText(first, plot.left, height - 14);
+      ctx.fillText(last, Math.max(plot.left, plot.right - 44), height - 14);
+    }
+
+    function drawDays(data) {
+      const canvas = el("dayChart");
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const values = (data.by_day || []).map(item => ({
+        label: item.date.slice(5),
+        value: usageTotal(item)
+      }));
+      const plot = { left: 56, top: 18, right: width - 18, bottom: height - 44 };
+      const max = Math.max(...values.map(v => v.value), 1);
+      drawGrid(ctx, plot, max);
+
+      ctx.strokeStyle = "#cfd9d3";
+      ctx.beginPath();
+      ctx.moveTo(plot.left, plot.top);
+      ctx.lineTo(plot.left, plot.bottom);
+      ctx.lineTo(plot.right, plot.bottom);
+      ctx.stroke();
+
+      if (!values.length) {
+        drawEmptyChart(ctx, width, height, "暂无日汇总数据");
+        return;
+      }
+
+      const gap = values.length > 12 ? 6 : 14;
+      const barWidth = Math.max(12, ((plot.right - plot.left) - gap * (values.length - 1)) / values.length);
+      const colors = ["#bd7414", "#2d67a4", "#0c8b82", "#6957a6"];
+      values.forEach((item, index) => {
+        const x = plot.left + index * (barWidth + gap);
+        const h = (item.value / max) * (plot.bottom - plot.top);
+        const y = plot.bottom - h;
+        ctx.fillStyle = colors[index % colors.length];
+        ctx.fillRect(x, y, barWidth, h);
+        ctx.fillStyle = "#172126";
+        ctx.font = "12px system-ui";
+        if (barWidth > 30) ctx.fillText(fmtCompact(item.value), x, Math.max(y - 8, plot.top + 12));
+        ctx.fillStyle = "#748087";
+        ctx.fillText(item.label, x, height - 14);
+      });
+    }
+
+    function handleTimelineHover(event) {
+      const tooltip = el("timelineTooltip");
+      if (!state.timelinePoints.length) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const rect = el("timelineChart").getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      let nearest = state.timelinePoints[0];
+      let distance = Math.abs(nearest.x - x);
+      for (const point of state.timelinePoints) {
+        const nextDistance = Math.abs(point.x - x);
+        if (nextDistance < distance) {
+          nearest = point;
+          distance = nextDistance;
+        }
+      }
+      if (distance > 28) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const minutes = Number(el("bucketSelect").value);
+      tooltip.innerHTML = `
+        <strong>${bucketRangeLabel(nearest.time, minutes)}</strong>
+        total ${fmt(nearest.usage.total_tokens)}<br>
+        input ${fmt(nearest.usage.input_tokens)} / output ${fmt(nearest.usage.output_tokens)}
+      `;
+      tooltip.style.display = "block";
+      const left = Math.min(Math.max(10, nearest.x + 12), rect.width - 180);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${Math.max(10, nearest.y - 14)}px`;
+    }
+
+    async function refresh() {
+      if (state.loading) return;
+      state.loading = true;
+      el("refreshBtn").disabled = true;
+      try {
+        setStatus("刷新中");
+        showError("");
+        const days = Number(el("daysSelect").value);
+        const bucket = Number(el("bucketSelect").value);
+        const response = await fetch(`/api/usage?${apiQuery({ days, bucket, t: Date.now() })}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+        state.lastData = data;
+        updateMetrics(data);
+        updateBucketDetails(data);
+        updateDayTable(data);
+        updateSessionTable(data);
+        drawTimeline(data);
+        drawDays(data);
+        setStatus(`已更新 ${shortClock(data.generated_at)}`);
+        if (!state.paused) {
+          state.nextRefreshAt = Date.now() + Number(el("intervalSelect").value);
+          updateCountdown();
+        }
+      } catch (error) {
+        setStatus("失败", false);
+        showError(`刷新失败：${error.message || error}`);
+      } finally {
+        state.loading = false;
+        el("refreshBtn").disabled = false;
+      }
+    }
+
+    function resetTimer() {
+      if (state.timer) clearInterval(state.timer);
+      if (!state.paused) {
+        const interval = Number(el("intervalSelect").value);
+        state.nextRefreshAt = Date.now() + interval;
+        state.timer = setInterval(refresh, interval);
+      }
+      updateCountdown();
+    }
+
+    function startCountdown() {
+      if (state.countdownTimer) clearInterval(state.countdownTimer);
+      state.countdownTimer = setInterval(updateCountdown, 1000);
+    }
+
+    function downloadBlob(name, body, type) {
+      const blob = new Blob([body], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function currentStamp() {
+      return new Date().toISOString().replaceAll(":", "-").slice(0, 19);
+    }
+
+    function exportData() {
+      const type = el("exportSelect").value;
+      const days = Number(el("daysSelect").value);
+      const bucket = Number(el("bucketSelect").value);
+      if (type === "json") {
+        if (!state.lastData) return;
+        downloadBlob(`codex-token-usage-${currentStamp()}.json`, JSON.stringify(state.lastData, null, 2), "application/json");
+        return;
+      }
+      window.location.href = `/api/export?${apiQuery({ format: "csv", type, days, bucket })}`;
+    }
+
+    el("refreshBtn").addEventListener("click", () => {
+      refresh();
+      resetTimer();
+    });
+
+    el("pauseBtn").addEventListener("click", () => {
+      state.paused = !state.paused;
+      el("pauseBtn").textContent = state.paused ? "▶" : "⏸";
+      setStatus(state.paused ? "暂停" : "实时");
+      resetTimer();
+    });
+
+    el("intervalSelect").addEventListener("change", () => {
+      saveSettings();
+      resetTimer();
+    });
+
+    el("bucketSelect").addEventListener("change", () => {
+      saveSettings();
+      refresh();
+      resetTimer();
+    });
+
+    el("daysSelect").addEventListener("change", () => {
+      saveSettings();
+      refresh();
+      resetTimer();
+    });
+
+    el("exportSelect").addEventListener("change", saveSettings);
+    el("exportBtn").addEventListener("click", exportData);
+
+    el("sessionSearch").addEventListener("input", () => {
+      if (state.lastData) updateSessionTable(state.lastData);
+    });
+
+    document.querySelectorAll("#sessionFilter button").forEach(button => {
+      button.addEventListener("click", () => {
+        state.sessionFilter = button.dataset.filter;
+        updateSessionFilterButtons();
+        if (state.lastData) updateSessionTable(state.lastData);
+      });
+    });
+
+    el("timelineChart").addEventListener("mousemove", handleTimelineHover);
+    el("timelineChart").addEventListener("mouseleave", () => {
+      el("timelineTooltip").style.display = "none";
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.lastData) {
+        drawTimeline(state.lastData);
+        drawDays(state.lastData);
+      }
+    });
+
+    loadSettings();
+    applyUrlSettings();
+    updateSessionFilterButtons();
+    refresh();
+    resetTimer();
+    startCountdown();
+  </script>
+</body>
+</html>

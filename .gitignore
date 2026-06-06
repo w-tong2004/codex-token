@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+.playwright-cli/
+dashboard-qa-*.png
+pricing.local.json
